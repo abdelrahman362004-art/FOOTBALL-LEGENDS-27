@@ -370,7 +370,7 @@ func _handle_shop_tap(pos: Vector2) -> void:
     if SHOP_BACK_BUTTON.has_point(pos):
         show_shop = false
     elif PACK_BASIC_BUTTON.has_point(pos):
-        _open_player_pack(700, 78, 85, "Basic Pack")
+        _open_player_pack(100, 78, 85, "Basic Pack")
     elif PACK_RARE_BUTTON.has_point(pos):
         _open_player_pack(1600, 82, 90, "Rare Pack")
     elif PACK_LEGEND_BUTTON.has_point(pos):
@@ -431,7 +431,7 @@ func _draw_shop_screen() -> void:
     draw_string(ThemeDB.fallback_font, Vector2(190, 175), "OPEN A PACK", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
     var pack_rects := [PACK_BASIC_BUTTON, PACK_RARE_BUTTON, PACK_LEGEND_BUTTON]
     var pack_names := ["BASIC PACK", "RARE PACK", "LEGEND PACK"]
-    var pack_costs := ["700 COINS ◉", "1600 COINS ◉", "3200 COINS ◉"]
+    var pack_costs := ["100 COINS ◉", "1600 COINS ◉", "3200 COINS ◉"]
     for i in range(pack_rects.size()):
         draw_rect(pack_rects[i], Color("#24415e") if i != 2 else Color("#614a25"))
         draw_rect(pack_rects[i], Color("#8dcfff") if i != 2 else Color("#f5d76e"), false, 3.0)
