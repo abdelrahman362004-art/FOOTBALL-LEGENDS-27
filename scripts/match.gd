@@ -55,6 +55,9 @@ func _ready() -> void:
     queue_redraw()
 
 func _process(delta: float) -> void:
+    if show_shop:
+        queue_redraw()
+        return
     if show_team_select:
         queue_redraw()
         return
