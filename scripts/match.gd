@@ -37,6 +37,8 @@ const LINEUP_START_BUTTON := Rect2(500, 620, 280, 62)
 const BENCH_SWAP_BUTTON := Rect2(900, 610, 250, 58)
 var show_shop := false
 var coins := 50
+var reward_claimed := false
+const DAILY_REWARD_BUTTON := Rect2(850, 155, 260, 42)
 var shop_inventory: Array = [{"name":"Ahmed Salah","rating":86,"price":1800},{"name":"Omar Nabil","rating":82,"price":1200}]
 var market_players: Array = [{"name":"Youssef Magdy","rating":89,"price":2600},{"name":"Karim Adel","rating":84,"price":1700},{"name":"Ziad Hassan","rating":80,"price":950}]
 var shop_notice := "Welcome to the transfer market!"
@@ -369,6 +371,8 @@ func _match_formation_positions(mirror: bool) -> Array:
 func _handle_shop_tap(pos: Vector2) -> void:
     if SHOP_BACK_BUTTON.has_point(pos):
         show_shop = false
+    elif DAILY_REWARD_BUTTON.has_point(pos):
+        _claim_daily_reward()
     elif PACK_BASIC_BUTTON.has_point(pos):
         _open_player_pack(100, 78, 85, "Basic Pack")
     elif PACK_RARE_BUTTON.has_point(pos):
@@ -386,6 +390,14 @@ func _handle_shop_tap(pos: Vector2) -> void:
     elif MARKET_SELL_BUTTON.has_point(pos):
         _sell_inventory_player()
     queue_redraw()
+
+func _claim_daily_reward() -> void:
+    if reward_claimed:
+        shop_notice = "Daily reward already claimed this session."
+        return
+    coins += 50
+    reward_claimed = true
+    shop_notice = "Daily reward claimed: +50 COINS!"
 
 func _open_player_pack(cost: int, min_rating: int, max_rating: int, pack_name: String) -> void:
     if coins < cost:
@@ -428,6 +440,9 @@ func _draw_shop_screen() -> void:
     draw_string(ThemeDB.fallback_font, Vector2(78, 70), "BACK", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
     draw_string(ThemeDB.fallback_font, Vector2(370, 90), "PLAYER MARKET & PACKS", HORIZONTAL_ALIGNMENT_LEFT, -1, 38, Color("#f5d76e"))
     draw_string(ThemeDB.fallback_font, Vector2(850, 145), "COINS: " + str(coins) + "  ◉", HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color("#f5d76e"))
+    draw_rect(DAILY_REWARD_BUTTON, Color("#176b50") if not reward_claimed else Color("#394653"))
+    draw_rect(DAILY_REWARD_BUTTON, Color("#a4f0c4") if not reward_claimed else Color("#82909c"), false, 2.0)
+    draw_string(ThemeDB.fallback_font, Vector2(878, 184), "CLAIM +50 COINS", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
     draw_string(ThemeDB.fallback_font, Vector2(190, 175), "OPEN A PACK", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
     var pack_rects := [PACK_BASIC_BUTTON, PACK_RARE_BUTTON, PACK_LEGEND_BUTTON]
     var pack_names := ["BASIC PACK", "RARE PACK", "LEGEND PACK"]
