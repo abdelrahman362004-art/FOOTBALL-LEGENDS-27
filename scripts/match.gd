@@ -6,8 +6,8 @@ const BALL_SPEED := 620.0
 
 var player := Vector2(360, 360)
 var opponent := Vector2(900, 360)
-var teammates := [Vector2(270, 220), Vector2(270, 500)]
-var rivals := [Vector2(1010, 220), Vector2(1010, 500)]
+var teammates: Array = []
+var rivals: Array = []
 var keeper_home := Vector2(105, 360)
 var keeper_away := Vector2(1175, 360)
 var ball := Vector2(640, 360)
@@ -37,6 +37,7 @@ const LINEUP_START_BUTTON := Rect2(500, 620, 280, 62)
 const BENCH_SWAP_BUTTON := Rect2(900, 610, 250, 58)
 
 func _ready() -> void:
+    _setup_match_teams()
     queue_redraw()
 
 func _process(delta: float) -> void:
@@ -64,12 +65,13 @@ func _process(delta: float) -> void:
     if to_ball.length() > 18.0:
         opponent += to_ball.normalized() * 185.0 * delta
     opponent = _inside_field(opponent)
+    var home_positions := _match_formation_positions(false)
+    var away_positions := _match_formation_positions(true)
     for i in range(teammates.size()):
-        var support_target: Vector2 = Vector2(430, 210 if i == 0 else 510)
-        teammates[i] = teammates[i].move_toward(support_target, 65.0 * delta)
+        teammates[i] = teammates[i].move_toward(home_positions[i], 65.0 * delta)
     for i in range(rivals.size()):
-        var rival_target: Vector2 = ball + Vector2(-55, -55 if i == 0 else 55)
-        rivals[i] = rivals[i].move_toward(_inside_field(rival_target), 105.0 * delta)
+        var rival_target: Vector2 = away_positions[i].lerp(ball, 0.12)
+        rivals[i] = rivals[i].move_toward(_inside_field(rival_target), 85.0 * delta)
 
     # Goalkeepers track the ball but stay inside their penalty area.
     keeper_home.y = move_toward(keeper_home.y, clampf(ball.y, 275.0, 445.0), 150.0 * delta)
@@ -192,8 +194,7 @@ func _inside_field(point: Vector2) -> Vector2:
 func _reset_positions(new_message: String) -> void:
     player = Vector2(360, 360)
     opponent = Vector2(900, 360)
-    teammates = [Vector2(270, 220), Vector2(270, 500)]
-    rivals = [Vector2(1010, 220), Vector2(1010, 500)]
+    _setup_match_teams()
     keeper_home = Vector2(105, 360)
     keeper_away = Vector2(1175, 360)
     match_seconds = 180.0
@@ -307,3 +308,27 @@ func _draw_lineup_screen() -> void:
     draw_rect(LINEUP_START_BUTTON, Color("#147a4b"))
     draw_rect(LINEUP_START_BUTTON, Color("#a4f0c4"), false, 3.0)
     draw_string(ThemeDB.fallback_font, Vector2(565, 660), "CONFIRM & PLAY", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
+
+func _setup_match_teams() -> void:
+    var home_points := _match_formation_positions(false)
+    var away_points := _match_formation_positions(true)
+    teammates.clear()
+    rivals.clear()
+    for i in range(10):
+        teammates.append(home_points[i])
+        rivals.append(away_points[i])
+    player = home_points[10]
+    opponent = away_points[10]
+    keeper_home = Vector2(105, 360)
+    keeper_away = Vector2(1175, 360)
+
+func _match_formation_positions(mirror: bool) -> Array:
+    var screen_points := _lineup_positions()
+    var result: Array = []
+    for point in screen_points:
+        var x := 100.0 + (point.x - 100.0) * 0.62
+        var y := 55.0 + (point.y - 235.0) * 1.72
+        if mirror:
+            x = 1280.0 - x
+        result.append(_inside_field(Vector2(x, y)))
+    return result
