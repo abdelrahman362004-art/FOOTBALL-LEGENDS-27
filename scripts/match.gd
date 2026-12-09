@@ -334,7 +334,7 @@ func _draw() -> void:
 
 func _draw_player_marker(pos: Vector2, kit_color: Color, shirt_number: int, selected: bool) -> void:
     # Small top-down footballer marker with shadow, kit, head and squad number.
-    draw_ellipse(pos + Vector2(2, 8), Vector2(15, 8), Color(0, 0, 0, 0.30))
+    draw_circle(pos + Vector2(2, 8), 15, Color(0, 0, 0, 0.30))
     if selected:
         draw_arc(pos, 24, 0.0, TAU, 40, Color("#f5d76e"), 3.0)
     draw_line(pos + Vector2(-7, 8), pos + Vector2(-10, 18), Color("#e9edf2"), 4.0)
