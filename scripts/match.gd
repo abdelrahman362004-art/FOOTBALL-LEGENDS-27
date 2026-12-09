@@ -36,7 +36,7 @@ const FORMATIONS := ["4-3-3", "4-2-3-1", "4-4-2"]
 const LINEUP_START_BUTTON := Rect2(500, 620, 280, 62)
 const BENCH_SWAP_BUTTON := Rect2(900, 610, 250, 58)
 var show_shop := false
-var abd_coins := 5000
+var coins := 5000
 var shop_inventory: Array = [{"name":"Ahmed Salah","rating":86,"price":1800},{"name":"Omar Nabil","rating":82,"price":1200}]
 var market_players: Array = [{"name":"Youssef Magdy","rating":89,"price":2600},{"name":"Karim Adel","rating":84,"price":1700},{"name":"Ziad Hassan","rating":80,"price":950}]
 var shop_notice := "Welcome to the transfer market!"
@@ -388,10 +388,10 @@ func _handle_shop_tap(pos: Vector2) -> void:
     queue_redraw()
 
 func _open_player_pack(cost: int, min_rating: int, max_rating: int, pack_name: String) -> void:
-    if abd_coins < cost:
+    if coins < cost:
         shop_notice = "Not enough ABDO COINS!"
         return
-    abd_coins -= cost
+    coins -= cost
     var rating := randi_range(min_rating, max_rating)
     var names := ["Adel", "Hassan", "Fares", "Mostafa", "Seif", "Hamza", "Adam", "Ziad"]
     var new_player := {"name": names[randi_range(0, names.size() - 1)] + " " + str(randi_range(10, 99)), "rating": rating, "price": rating * 25}
@@ -403,10 +403,10 @@ func _buy_market_player() -> void:
         shop_notice = "No players available."
         return
     var item: Dictionary = market_players[selected_market_player]
-    if abd_coins < int(item.price):
+    if coins < int(item.price):
         shop_notice = "Not enough ABDO COINS!"
         return
-    abd_coins -= int(item.price)
+    coins -= int(item.price)
     shop_inventory.append(item.duplicate(true))
     shop_notice = "Signed " + str(item.name) + "!"
     market_players.remove_at(selected_market_player)
@@ -418,8 +418,8 @@ func _sell_inventory_player() -> void:
         return
     var item: Dictionary = shop_inventory.pop_back()
     var sale_value := int(item.price) * 7 / 10
-    abd_coins += sale_value
-    shop_notice = "Sold " + str(item.name) + " for " + str(sale_value) + " coins."
+    coins += sale_value
+    shop_notice = "Sold " + str(item.name) + " for " + str(sale_value) + " COINS."
 
 func _draw_shop_screen() -> void:
     draw_rect(Rect2(0, 0, 1280, 720), Color("#071522"))
@@ -427,11 +427,11 @@ func _draw_shop_screen() -> void:
     draw_rect(SHOP_BACK_BUTTON, Color("#8dcfff"), false, 2.0)
     draw_string(ThemeDB.fallback_font, Vector2(78, 70), "BACK", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
     draw_string(ThemeDB.fallback_font, Vector2(370, 90), "PLAYER MARKET & PACKS", HORIZONTAL_ALIGNMENT_LEFT, -1, 38, Color("#f5d76e"))
-    draw_string(ThemeDB.fallback_font, Vector2(850, 145), "ABDO COINS: " + str(abd_coins), HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color("#f5d76e"))
+    draw_string(ThemeDB.fallback_font, Vector2(850, 145), "COINS: " + str(coins) + "  ◉", HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color("#f5d76e"))
     draw_string(ThemeDB.fallback_font, Vector2(190, 175), "OPEN A PACK", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
     var pack_rects := [PACK_BASIC_BUTTON, PACK_RARE_BUTTON, PACK_LEGEND_BUTTON]
     var pack_names := ["BASIC PACK", "RARE PACK", "LEGEND PACK"]
-    var pack_costs := ["700 COINS", "1600 COINS", "3200 COINS"]
+    var pack_costs := ["700 COINS ◉", "1600 COINS ◉", "3200 COINS ◉"]
     for i in range(pack_rects.size()):
         draw_rect(pack_rects[i], Color("#24415e") if i != 2 else Color("#614a25"))
         draw_rect(pack_rects[i], Color("#8dcfff") if i != 2 else Color("#f5d76e"), false, 3.0)
@@ -442,7 +442,7 @@ func _draw_shop_screen() -> void:
         var item: Dictionary = market_players[i]
         var y := 410 + i * 65
         draw_rect(Rect2(180, y, 610, 58), Color("#20364b") if i != selected_market_player else Color("#315b79"))
-        draw_string(ThemeDB.fallback_font, Vector2(200, y + 36), str(item.name) + "   OVR " + str(item.rating) + "   " + str(item.price) + " coins", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
+        draw_string(ThemeDB.fallback_font, Vector2(200, y + 36), str(item.name) + "   OVR " + str(item.rating) + "   " + str(item.price) + " ◉", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
     draw_string(ThemeDB.fallback_font, Vector2(850, 410), "YOUR SQUAD: " + str(shop_inventory.size()) + " players", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("#9ed6ff"))
     draw_rect(MARKET_BUY_BUTTON, Color("#147a4b"))
     draw_rect(MARKET_BUY_BUTTON, Color("#a4f0c4"), false, 2.0)
