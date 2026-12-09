@@ -43,6 +43,14 @@ jobs:
           export/android/shutdown_adb_on_exit = true
           EOF
 
+      - name: Install required Android SDK packages
+        env:
+          HOME: /root
+          ANDROID_HOME: /usr/lib/android-sdk
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platform-tools" "platforms;android-33" "build-tools;33.0.2"
+
       - name: Import project resources
         env:
           HOME: /root
