@@ -12,6 +12,8 @@ var score_home := 0
 var score_away := 0
 var message := "Move: WASD / Arrows   |   Shoot: SPACE   |   Touch: drag your player"
 var touch_active := false
+var mouse_active := false
+const SHOOT_BUTTON := Rect2(1090, 570, 105, 70)
 
 func _ready() -> void:
     queue_redraw()
@@ -38,7 +40,7 @@ func _process(delta: float) -> void:
         opponent += to_ball.normalized() * 185.0 * delta
     opponent = _inside_field(opponent)
 
-    if Input.is_key_just_pressed(KEY_SPACE) and player.distance_to(ball) < 95.0:
+    if (Input.is_key_just_pressed(KEY_SPACE) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)) and player.distance_to(ball) < 95.0:
         var aim := Vector2(1190, 360) - ball
         ball_velocity = aim.normalized() * BALL_SPEED
 
@@ -71,11 +73,30 @@ func _process(delta: float) -> void:
 
 func _input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:
-        touch_active = event.pressed
         if event.pressed:
-            player = _inside_field(event.position)
+            if SHOOT_BUTTON.has_point(event.position):
+                _shoot()
+            else:
+                touch_active = true
+                player = _inside_field(event.position)
+        else:
+            touch_active = false
     elif event is InputEventScreenDrag and touch_active:
         player = _inside_field(event.position)
+    elif event is InputEventMouseButton:
+        if event.button_index == MOUSE_BUTTON_LEFT:
+            mouse_active = event.pressed
+            if event.pressed:
+                player = _inside_field(event.position)
+        elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+            _shoot()
+    elif event is InputEventMouseMotion and mouse_active:
+        player = _inside_field(event.position)
+
+func _shoot() -> void:
+    if player.distance_to(ball) < 115.0:
+        var aim := Vector2(1190, 360) - ball
+        ball_velocity = aim.normalized() * BALL_SPEED
 
 func _inside_field(point: Vector2) -> Vector2:
     return Vector2(
@@ -113,6 +134,9 @@ func _draw() -> void:
     draw_circle(opponent + Vector2(-5, -5), 6, Color("#ffe1e1"))
     draw_circle(ball, 11, Color.WHITE)
     draw_circle(ball, 11, Color.BLACK, false, 2.0)
+    draw_rect(SHOOT_BUTTON, Color("#123a66"))
+    draw_rect(SHOOT_BUTTON, Color("#8fd4ff"), false, 3.0)
+    draw_string(ThemeDB.fallback_font, Vector2(1105, 613), "SHOOT", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
     draw_rect(Rect2(460, 12, 360, 38), Color(0, 0, 0, 0.65))
     draw_string(ThemeDB.fallback_font, Vector2(540, 39), "%d  -  %d" % [score_home, score_away], HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color.WHITE)
     draw_string(ThemeDB.fallback_font, Vector2(90, 700), message, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color.WHITE)
