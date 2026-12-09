@@ -35,8 +35,22 @@ var bench_names := ["Hassan", "Mahmoud", "Fares", "Khaled"]
 const FORMATIONS := ["4-3-3", "4-2-3-1", "4-4-2"]
 const LINEUP_START_BUTTON := Rect2(500, 620, 280, 62)
 const BENCH_SWAP_BUTTON := Rect2(900, 610, 250, 58)
+var show_shop := false
+var abd_coins := 5000
+var shop_inventory: Array = [{"name":"Ahmed Salah","rating":86,"price":1800},{"name":"Omar Nabil","rating":82,"price":1200}]
+var market_players: Array = [{"name":"Youssef Magdy","rating":89,"price":2600},{"name":"Karim Adel","rating":84,"price":1700},{"name":"Ziad Hassan","rating":80,"price":950}]
+var shop_notice := "Welcome to the transfer market!"
+var selected_market_player := 0
+const SHOP_BUTTON := Rect2(500, 410, 280, 70)
+const SHOP_BACK_BUTTON := Rect2(45, 35, 150, 55)
+const PACK_BASIC_BUTTON := Rect2(190, 205, 270, 90)
+const PACK_RARE_BUTTON := Rect2(505, 205, 270, 90)
+const PACK_LEGEND_BUTTON := Rect2(820, 205, 270, 90)
+const MARKET_BUY_BUTTON := Rect2(850, 525, 260, 58)
+const MARKET_SELL_BUTTON := Rect2(850, 600, 260, 58)
 
 func _ready() -> void:
+    randomize()
     _setup_match_teams()
     queue_redraw()
 
@@ -122,6 +136,13 @@ func _process(delta: float) -> void:
     queue_redraw()
 
 func _input(event: InputEvent) -> void:
+    if show_shop:
+        if event is InputEventScreenTouch and event.pressed:
+            _handle_shop_tap(event.position)
+        elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+            _handle_shop_tap(event.position)
+        queue_redraw()
+        return
     if show_team_select:
         if event is InputEventScreenTouch and event.pressed:
             if TEAM_SELECT_LEFT.has_point(event.position):
@@ -132,11 +153,15 @@ func _input(event: InputEvent) -> void:
                 away_team_index = (away_team_index - 1 + TEAM_NAMES.size()) % TEAM_NAMES.size()
             elif TEAM_SELECT_RIGHT.has_point(event.position):
                 away_team_index = (away_team_index + 1) % TEAM_NAMES.size()
+            elif SHOP_BUTTON.has_point(event.position):
+                show_shop = true
             elif START_MATCH_BUTTON.has_point(event.position):
                 show_team_select = false
                 message = "Kick off!  " + TEAM_NAMES[home_team_index] + " vs " + TEAM_NAMES[away_team_index]
         elif event is InputEventKey and event.pressed:
-            if event.keycode == KEY_A:
+            if event.keycode == KEY_M:
+                show_shop = true
+            elif event.keycode == KEY_A:
                 home_team_index = (home_team_index - 1 + TEAM_NAMES.size()) % TEAM_NAMES.size()
             elif event.keycode == KEY_D:
                 home_team_index = (home_team_index + 1) % TEAM_NAMES.size()
@@ -263,6 +288,11 @@ func _draw() -> void:
         draw_rect(START_MATCH_BUTTON, Color("#a4f0c4"), false, 3.0)
         draw_string(ThemeDB.fallback_font, Vector2(555, 568), "START MATCH", HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color.WHITE)
         draw_string(ThemeDB.fallback_font, Vector2(410, 640), "Tap arrows to change teams | A/D and arrows on keyboard", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("#c7d6e5"))
+        draw_rect(SHOP_BUTTON, Color("#263f68"))
+        draw_rect(SHOP_BUTTON, Color("#f5d76e"), false, 3.0)
+        draw_string(ThemeDB.fallback_font, Vector2(575, 454), "PLAYER SHOP", HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color.WHITE)
+    if show_shop:
+        _draw_shop_screen()
 
 func _lineup_positions() -> Array:
     var points: Array = [Vector2(150, 390)]
@@ -332,3 +362,89 @@ func _match_formation_positions(mirror: bool) -> Array:
             x = 1280.0 - x
         result.append(_inside_field(Vector2(x, y)))
     return result
+
+func _handle_shop_tap(pos: Vector2) -> void:
+    if SHOP_BACK_BUTTON.has_point(pos):
+        show_shop = false
+    elif PACK_BASIC_BUTTON.has_point(pos):
+        _open_player_pack(700, 78, 85, "Basic Pack")
+    elif PACK_RARE_BUTTON.has_point(pos):
+        _open_player_pack(1600, 82, 90, "Rare Pack")
+    elif PACK_LEGEND_BUTTON.has_point(pos):
+        _open_player_pack(3200, 88, 95, "Legend Pack")
+    elif Rect2(180, 430, 610, 58).has_point(pos):
+        selected_market_player = 0
+    elif Rect2(180, 495, 610, 58).has_point(pos):
+        selected_market_player = min(1, market_players.size() - 1)
+    elif Rect2(180, 560, 610, 58).has_point(pos):
+        selected_market_player = min(2, market_players.size() - 1)
+    elif MARKET_BUY_BUTTON.has_point(pos):
+        _buy_market_player()
+    elif MARKET_SELL_BUTTON.has_point(pos):
+        _sell_inventory_player()
+    queue_redraw()
+
+func _open_player_pack(cost: int, min_rating: int, max_rating: int, pack_name: String) -> void:
+    if abd_coins < cost:
+        shop_notice = "Not enough ABDO COINS!"
+        return
+    abd_coins -= cost
+    var rating := randi_range(min_rating, max_rating)
+    var names := ["Adel", "Hassan", "Fares", "Mostafa", "Seif", "Hamza", "Adam", "Ziad"]
+    var new_player := {"name": names[randi_range(0, names.size() - 1)] + " " + str(randi_range(10, 99)), "rating": rating, "price": rating * 25}
+    shop_inventory.append(new_player)
+    shop_notice = pack_name + " opened! You got " + str(new_player.name) + " (" + str(rating) + ")"
+    
+func _buy_market_player() -> void:
+    if market_players.is_empty():
+        shop_notice = "No players available."
+        return
+    var item: Dictionary = market_players[selected_market_player]
+    if abd_coins < int(item.price):
+        shop_notice = "Not enough ABDO COINS!"
+        return
+    abd_coins -= int(item.price)
+    shop_inventory.append(item.duplicate(true))
+    shop_notice = "Signed " + str(item.name) + "!"
+    market_players.remove_at(selected_market_player)
+    selected_market_player = 0 if market_players.is_empty() else mini(selected_market_player, market_players.size() - 1)
+
+func _sell_inventory_player() -> void:
+    if shop_inventory.size() <= 1:
+        shop_notice = "Keep at least one player in your squad."
+        return
+    var item: Dictionary = shop_inventory.pop_back()
+    var sale_value := int(item.price) * 7 / 10
+    abd_coins += sale_value
+    shop_notice = "Sold " + str(item.name) + " for " + str(sale_value) + " coins."
+
+func _draw_shop_screen() -> void:
+    draw_rect(Rect2(0, 0, 1280, 720), Color("#071522"))
+    draw_rect(SHOP_BACK_BUTTON, Color("#263f68"))
+    draw_rect(SHOP_BACK_BUTTON, Color("#8dcfff"), false, 2.0)
+    draw_string(ThemeDB.fallback_font, Vector2(78, 70), "BACK", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
+    draw_string(ThemeDB.fallback_font, Vector2(370, 90), "PLAYER MARKET & PACKS", HORIZONTAL_ALIGNMENT_LEFT, -1, 38, Color("#f5d76e"))
+    draw_string(ThemeDB.fallback_font, Vector2(850, 145), "ABDO COINS: " + str(abd_coins), HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color("#f5d76e"))
+    draw_string(ThemeDB.fallback_font, Vector2(190, 175), "OPEN A PACK", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
+    var pack_rects := [PACK_BASIC_BUTTON, PACK_RARE_BUTTON, PACK_LEGEND_BUTTON]
+    var pack_names := ["BASIC PACK", "RARE PACK", "LEGEND PACK"]
+    var pack_costs := ["700 COINS", "1600 COINS", "3200 COINS"]
+    for i in range(pack_rects.size()):
+        draw_rect(pack_rects[i], Color("#24415e") if i != 2 else Color("#614a25"))
+        draw_rect(pack_rects[i], Color("#8dcfff") if i != 2 else Color("#f5d76e"), false, 3.0)
+        draw_string(ThemeDB.fallback_font, Vector2(pack_rects[i].position.x + 45, 245), pack_names[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
+        draw_string(ThemeDB.fallback_font, Vector2(pack_rects[i].position.x + 65, 275), pack_costs[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("#f5d76e"))
+    draw_string(ThemeDB.fallback_font, Vector2(180, 385), "TRANSFER MARKET - SELECT A PLAYER", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
+    for i in range(market_players.size()):
+        var item: Dictionary = market_players[i]
+        var y := 410 + i * 65
+        draw_rect(Rect2(180, y, 610, 58), Color("#20364b") if i != selected_market_player else Color("#315b79"))
+        draw_string(ThemeDB.fallback_font, Vector2(200, y + 36), str(item.name) + "   OVR " + str(item.rating) + "   " + str(item.price) + " coins", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
+    draw_string(ThemeDB.fallback_font, Vector2(850, 410), "YOUR SQUAD: " + str(shop_inventory.size()) + " players", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("#9ed6ff"))
+    draw_rect(MARKET_BUY_BUTTON, Color("#147a4b"))
+    draw_rect(MARKET_BUY_BUTTON, Color("#a4f0c4"), false, 2.0)
+    draw_string(ThemeDB.fallback_font, Vector2(910, 562), "BUY SELECTED", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
+    draw_rect(MARKET_SELL_BUTTON, Color("#7a3b35"))
+    draw_rect(MARKET_SELL_BUTTON, Color("#ffb09f"), false, 2.0)
+    draw_string(ThemeDB.fallback_font, Vector2(910, 637), "SELL LAST PLAYER", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
+    draw_string(ThemeDB.fallback_font, Vector2(180, 665), shop_notice, HORIZONTAL_ALIGNMENT_LEFT, 1100, 18, Color("#f5d76e"))
