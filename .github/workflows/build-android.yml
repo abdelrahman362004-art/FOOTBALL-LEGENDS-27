@@ -49,7 +49,12 @@ jobs:
           ANDROID_HOME: /usr/lib/android-sdk
         run: |
           yes | sdkmanager --licenses >/dev/null
-          sdkmanager "platform-tools" "platforms;android-33" "build-tools;33.0.2"
+          sdkmanager --install "platform-tools"
+          sdkmanager --install "platforms;android-33"
+          sdkmanager --install "build-tools;33.0.2"
+          echo "Installed Android SDK packages:"
+          ls -la /usr/lib/android-sdk/build-tools || true
+          ls -la /usr/lib/android-sdk/platforms || true
 
       - name: Import project resources
         env:
