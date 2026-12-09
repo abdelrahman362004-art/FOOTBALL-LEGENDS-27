@@ -29,6 +29,10 @@ jobs:
     steps:
       - name: Checkout project
         uses: actions/checkout@v4
+      - name: Install download utilities
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends curl unzip
       - name: Install matching Godot export templates
         run: |
           mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
@@ -53,7 +57,6 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: build/web
-
   deploy:
     environment:
       name: github-pages
