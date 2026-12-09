@@ -63,6 +63,27 @@ jobs:
           JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
         run: godot --headless --editor --path . --quit
 
+      - name: Diagnose Android export environment
+        env:
+          HOME: /root
+          ANDROID_HOME: /usr/lib/android-sdk
+          JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "JAVA_HOME=$JAVA_HOME"
+          java -version
+          sdkmanager --list_installed
+          ls -la "$ANDROID_HOME"
+          ls -la "$ANDROID_HOME/build-tools"
+          ls -la "$ANDROID_HOME/build-tools/33.0.2"
+          test -f "$ANDROID_HOME/build-tools/33.0.2/source.properties" && cat "$ANDROID_HOME/build-tools/33.0.2/source.properties" || true
+          test -f "$ANDROID_HOME/build-tools/33.0.2/package.xml" && head -40 "$ANDROID_HOME/build-tools/33.0.2/package.xml" || true
+          ls -la "$ANDROID_HOME/platforms/android-33"
+          ls -l /root/debug.keystore
+          ls -la /root/.local/share/godot/export_templates/4.4.1.stable || true
+          godot --headless --path . --export-debug "Android" /tmp/diagnostic.apk --verbose > /tmp/godot-export.log 2>&1 || true
+          cat /tmp/godot-export.log
+
       - name: Export Android debug APK
         env:
           HOME: /root
@@ -73,7 +94,7 @@ jobs:
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/FOOTBALL_LEGENDS_27.apk
+          godot --headless --path . --export-debug "Android" build/FOOTBALL_LEGENDS_27.apk --verbose
           test -s build/FOOTBALL_LEGENDS_27.apk
 
       - name: Upload installable APK
