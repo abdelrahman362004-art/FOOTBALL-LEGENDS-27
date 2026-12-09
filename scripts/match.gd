@@ -27,6 +27,14 @@ const TEAM_NAMES := ["Egypt", "Brazil", "Argentina", "France", "Spain", "Germany
 const TEAM_SELECT_LEFT := Rect2(250, 260, 110, 65)
 const TEAM_SELECT_RIGHT := Rect2(920, 260, 110, 65)
 const START_MATCH_BUTTON := Rect2(500, 520, 280, 76)
+var show_lineup := false
+var formation_index := 0
+var selected_player_index := 0
+var lineup_names := ["GK Ahmed", "RB Omar", "CB Ali", "CB Youssef", "LB Karim", "CM Adam", "CM Ziad", "CM Mostafa", "RW Seif", "ST Abdelrahman", "LW Hamza"]
+var bench_names := ["Hassan", "Mahmoud", "Fares", "Khaled"]
+const FORMATIONS := ["4-3-3", "4-2-3-1", "4-4-2"]
+const LINEUP_START_BUTTON := Rect2(500, 620, 280, 62)
+const BENCH_SWAP_BUTTON := Rect2(900, 610, 250, 58)
 
 func _ready() -> void:
     queue_redraw()
@@ -254,3 +262,48 @@ func _draw() -> void:
         draw_rect(START_MATCH_BUTTON, Color("#a4f0c4"), false, 3.0)
         draw_string(ThemeDB.fallback_font, Vector2(555, 568), "START MATCH", HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color.WHITE)
         draw_string(ThemeDB.fallback_font, Vector2(410, 640), "Tap arrows to change teams | A/D and arrows on keyboard", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("#c7d6e5"))
+
+func _lineup_positions() -> Array:
+    var points: Array = [Vector2(150, 390)]
+    if formation_index == 0:
+        points.append_array([Vector2(330, 230), Vector2(330, 335), Vector2(330, 445), Vector2(330, 550), Vector2(535, 300), Vector2(535, 420), Vector2(680, 360), Vector2(850, 245), Vector2(930, 390), Vector2(850, 535)])
+    elif formation_index == 1:
+        points.append_array([Vector2(330, 230), Vector2(330, 335), Vector2(330, 445), Vector2(330, 550), Vector2(510, 320), Vector2(510, 430), Vector2(690, 250), Vector2(690, 360), Vector2(690, 470), Vector2(900, 390)])
+    else:
+        points.append_array([Vector2(330, 230), Vector2(330, 335), Vector2(330, 445), Vector2(330, 550), Vector2(540, 230), Vector2(540, 335), Vector2(540, 445), Vector2(540, 550), Vector2(850, 315), Vector2(850, 465)])
+    return points
+
+func _draw_lineup_screen() -> void:
+    draw_rect(Rect2(0, 0, 1280, 720), Color("#071522"))
+    draw_string(ThemeDB.fallback_font, Vector2(430, 75), "TEAM MANAGEMENT", HORIZONTAL_ALIGNMENT_LEFT, -1, 38, Color("#f5d76e"))
+    draw_string(ThemeDB.fallback_font, Vector2(150, 115), TEAM_NAMES[home_team_index] + "  |  STARTING XI", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
+    var button_x := [170, 450, 730]
+    for i in range(FORMATIONS.size()):
+        var r := Rect2(button_x[i], 155, 250, 58)
+        draw_rect(r, Color("#176b50") if formation_index == i else Color("#20364b"))
+        draw_rect(r, Color("#b5f3d3") if formation_index == i else Color("#60778b"), false, 2.0)
+        draw_string(ThemeDB.fallback_font, Vector2(button_x[i] + 88, 192), FORMATIONS[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color.WHITE)
+    draw_rect(Rect2(100, 235, 850, 355), Color("#176b45"))
+    draw_rect(Rect2(100, 235, 850, 355), Color("#dcefe5"), false, 3.0)
+    draw_line(Vector2(525, 235), Vector2(525, 590), Color("#dcefe5"), 2.0)
+    draw_arc(Vector2(525, 412), 55, 0, TAU, 48, Color("#dcefe5"), 2.0)
+    var points := _lineup_positions()
+    for i in range(points.size()):
+        var p: Vector2 = points[i]
+        draw_circle(p, 25, Color("#f5d76e") if i == selected_player_index else Color("#168de0"))
+        draw_circle(p, 25, Color.WHITE, false, 2.0)
+        draw_string(ThemeDB.fallback_font, p + Vector2(-7, 7), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("#071522"))
+        draw_string(ThemeDB.fallback_font, p + Vector2(-45, 43), lineup_names[i], HORIZONTAL_ALIGNMENT_CENTER, 90, 13, Color.WHITE)
+    draw_string(ThemeDB.fallback_font, Vector2(990, 260), "PLAYER DETAILS", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("#f5d76e"))
+    draw_string(ThemeDB.fallback_font, Vector2(990, 315), lineup_names[selected_player_index], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
+    draw_string(ThemeDB.fallback_font, Vector2(990, 355), "Position: " + ("GK" if selected_player_index == 0 else "Outfield"), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("#b8c9d8"))
+    draw_string(ThemeDB.fallback_font, Vector2(990, 390), "Rating: " + str(88 - selected_player_index % 7), HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("#b8c9d8"))
+    draw_string(ThemeDB.fallback_font, Vector2(990, 455), "SUBSTITUTES", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("#f5d76e"))
+    for i in range(bench_names.size()):
+        draw_string(ThemeDB.fallback_font, Vector2(990, 490 + i * 25), str(i + 1) + ". " + bench_names[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
+    draw_rect(BENCH_SWAP_BUTTON, Color("#244f70"))
+    draw_rect(BENCH_SWAP_BUTTON, Color("#8dcfff"), false, 2.0)
+    draw_string(ThemeDB.fallback_font, Vector2(925, 646), "SWAP WITH BENCH", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
+    draw_rect(LINEUP_START_BUTTON, Color("#147a4b"))
+    draw_rect(LINEUP_START_BUTTON, Color("#a4f0c4"), false, 3.0)
+    draw_string(ThemeDB.fallback_font, Vector2(565, 660), "CONFIRM & PLAY", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
