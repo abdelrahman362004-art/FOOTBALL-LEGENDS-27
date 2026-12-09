@@ -1,0 +1,118 @@
+extends Node2D
+
+const FIELD := Rect2(70, 55, 1140, 610)
+const PLAYER_SPEED := 310.0
+const BALL_SPEED := 620.0
+
+var player := Vector2(360, 360)
+var opponent := Vector2(900, 360)
+var ball := Vector2(640, 360)
+var ball_velocity := Vector2.ZERO
+var score_home := 0
+var score_away := 0
+var message := "Move: WASD / Arrows   |   Shoot: SPACE   |   Touch: drag your player"
+var touch_active := false
+
+func _ready() -> void:
+    queue_redraw()
+
+func _process(delta: float) -> void:
+    var direction := Vector2.ZERO
+    direction.x = Input.get_action_strength("ui_right") - Input.get_action_strength("ui_left")
+    direction.y = Input.get_action_strength("ui_down") - Input.get_action_strength("ui_up")
+    if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
+        direction.x = 1.0
+    elif Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
+        direction.x = -1.0
+    if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
+        direction.y = 1.0
+    elif Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
+        direction.y = -1.0
+
+    if not touch_active and direction.length() > 0.0:
+        player += direction.normalized() * PLAYER_SPEED * delta
+    player = _inside_field(player)
+
+    var to_ball := ball - opponent
+    if to_ball.length() > 18.0:
+        opponent += to_ball.normalized() * 185.0 * delta
+    opponent = _inside_field(opponent)
+
+    if Input.is_key_just_pressed(KEY_SPACE) and player.distance_to(ball) < 95.0:
+        var aim := Vector2(1190, 360) - ball
+        ball_velocity = aim.normalized() * BALL_SPEED
+
+    ball += ball_velocity * delta
+    ball_velocity = ball_velocity.move_toward(Vector2.ZERO, 240.0 * delta)
+
+    if ball.y < FIELD.position.y + 12 or ball.y > FIELD.end.y - 12:
+        ball_velocity.y *= -0.8
+        ball.y = clamp(ball.y, FIELD.position.y + 12, FIELD.end.y - 12)
+
+    if ball.x < FIELD.position.x + 12:
+        if abs(ball.y - 360) < 95:
+            score_away += 1
+            _reset_positions("Goal for away team!")
+        else:
+            ball_velocity.x *= -0.8
+            ball.x = FIELD.position.x + 12
+    elif ball.x > FIELD.end.x - 12:
+        if abs(ball.y - 360) < 95:
+            score_home += 1
+            _reset_positions("GOAL! Great shot!")
+        else:
+            ball_velocity.x *= -0.8
+            ball.x = FIELD.end.x - 12
+
+    if ball.distance_to(player) < 30.0 and ball_velocity.length() < 100.0:
+        ball += (ball - player).normalized() * 45.0 * delta
+
+    queue_redraw()
+
+func _input(event: InputEvent) -> void:
+    if event is InputEventScreenTouch:
+        touch_active = event.pressed
+        if event.pressed:
+            player = _inside_field(event.position)
+    elif event is InputEventScreenDrag and touch_active:
+        player = _inside_field(event.position)
+
+func _inside_field(point: Vector2) -> Vector2:
+    return Vector2(
+        clamp(point.x, FIELD.position.x + 18, FIELD.end.x - 18),
+        clamp(point.y, FIELD.position.y + 18, FIELD.end.y - 18)
+    )
+
+func _reset_positions(new_message: String) -> void:
+    player = Vector2(360, 360)
+    opponent = Vector2(900, 360)
+    ball = Vector2(640, 360)
+    ball_velocity = Vector2.ZERO
+    message = new_message
+
+func _draw() -> void:
+    draw_rect(Rect2(Vector2.ZERO, Vector2(1280, 720)), Color("#101b18"))
+    draw_rect(FIELD, Color("#187b45"))
+    for i in range(10):
+        var stripe := Rect2(FIELD.position.x + i * 114, FIELD.position.y, 114, FIELD.size.y)
+        if i % 2 == 0:
+            draw_rect(stripe, Color(1, 1, 1, 0.035))
+    draw_rect(FIELD, Color.WHITE, false, 4.0)
+    draw_line(Vector2(640, 55), Vector2(640, 665), Color.WHITE, 3.0)
+    draw_arc(Vector2(640, 360), 92, 0, TAU, 64, Color.WHITE, 3.0)
+    draw_circle(Vector2(640, 360), 5, Color.WHITE)
+    draw_rect(Rect2(70, 235, 145, 250), Color.WHITE, false, 3.0)
+    draw_rect(Rect2(1065, 235, 145, 250), Color.WHITE, false, 3.0)
+    draw_rect(Rect2(70, 300, 48, 120), Color.WHITE, false, 3.0)
+    draw_rect(Rect2(1162, 300, 48, 120), Color.WHITE, false, 3.0)
+    draw_rect(Rect2(35, 300, 35, 120), Color("#d9e6e0"), false, 4.0)
+    draw_rect(Rect2(1210, 300, 35, 120), Color("#d9e6e0"), false, 4.0)
+    draw_circle(player, 21, Color("#27a8ff"))
+    draw_circle(player + Vector2(-5, -5), 6, Color("#d8f2ff"))
+    draw_circle(opponent, 21, Color("#ef4545"))
+    draw_circle(opponent + Vector2(-5, -5), 6, Color("#ffe1e1"))
+    draw_circle(ball, 11, Color.WHITE)
+    draw_circle(ball, 11, Color.BLACK, false, 2.0)
+    draw_rect(Rect2(460, 12, 360, 38), Color(0, 0, 0, 0.65))
+    draw_string(ThemeDB.fallback_font, Vector2(540, 39), "%d  -  %d" % [score_home, score_away], HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color.WHITE)
+    draw_string(ThemeDB.fallback_font, Vector2(90, 700), message, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color.WHITE)
