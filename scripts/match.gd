@@ -8,6 +8,8 @@ var player := Vector2(360, 360)
 var opponent := Vector2(900, 360)
 var teammates := [Vector2(270, 220), Vector2(270, 500)]
 var rivals := [Vector2(1010, 220), Vector2(1010, 500)]
+var keeper_home := Vector2(105, 360)
+var keeper_away := Vector2(1175, 360)
 var ball := Vector2(640, 360)
 var ball_velocity := Vector2.ZERO
 var score_home := 0
@@ -51,6 +53,10 @@ func _process(delta: float) -> void:
         var rival_target: Vector2 = ball + Vector2(-55, -55 if i == 0 else 55)
         rivals[i] = rivals[i].move_toward(_inside_field(rival_target), 105.0 * delta)
 
+    # Goalkeepers track the ball but stay inside their penalty area.
+    keeper_home.y = move_toward(keeper_home.y, clampf(ball.y, 275.0, 445.0), 150.0 * delta)
+    keeper_away.y = move_toward(keeper_away.y, clampf(ball.y, 275.0, 445.0), 150.0 * delta)
+
     if (Input.is_key_just_pressed(KEY_SPACE) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)) and player.distance_to(ball) < 95.0:
         var aim := Vector2(1190, 360) - ball
         ball_velocity = aim.normalized() * BALL_SPEED
@@ -58,6 +64,17 @@ func _process(delta: float) -> void:
         _pass_ball()
 
     ball += ball_velocity * delta
+
+    # Simple goalkeeper saves.
+    if ball.distance_to(keeper_home) < 30.0:
+        ball_velocity.x = absf(ball_velocity.x) * 0.82 + 120.0
+        ball_velocity.y += (ball.y - keeper_home.y) * 3.0
+        ball.x = keeper_home.x + 30.0
+    if ball.distance_to(keeper_away) < 30.0:
+        ball_velocity.x = -(absf(ball_velocity.x) * 0.82 + 120.0)
+        ball_velocity.y += (ball.y - keeper_away.y) * 3.0
+        ball.x = keeper_away.x - 30.0
+
     ball_velocity = ball_velocity.move_toward(Vector2.ZERO, 240.0 * delta)
 
     if ball.y < FIELD.position.y + 12 or ball.y > FIELD.end.y - 12:
@@ -132,6 +149,8 @@ func _reset_positions(new_message: String) -> void:
     opponent = Vector2(900, 360)
     teammates = [Vector2(270, 220), Vector2(270, 500)]
     rivals = [Vector2(1010, 220), Vector2(1010, 500)]
+    keeper_home = Vector2(105, 360)
+    keeper_away = Vector2(1175, 360)
     match_seconds = 180.0
     ball = Vector2(640, 360)
     ball_velocity = Vector2.ZERO
@@ -164,6 +183,8 @@ func _draw() -> void:
     for rival in rivals:
         draw_circle(rival, 18, Color("#c93636"))
         draw_circle(rival + Vector2(-4, -4), 5, Color("#ffe1e1"))
+    draw_rect(Rect2(92, keeper_home.y - 25, 26, 50), Color("#f4d35e"))
+    draw_rect(Rect2(1162, keeper_away.y - 25, 26, 50), Color("#f4d35e"))
     draw_circle(ball, 11, Color.WHITE)
     draw_circle(ball, 11, Color.BLACK, false, 2.0)
     draw_rect(PASS_BUTTON, Color("#14523a"))
