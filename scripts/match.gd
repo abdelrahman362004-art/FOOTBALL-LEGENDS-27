@@ -5,6 +5,7 @@ const PLAYER_SPEED := 310.0
 const BALL_SPEED := 620.0
 
 var player := Vector2(360, 360)
+var facing_direction := Vector2.RIGHT
 var opponent := Vector2(900, 360)
 var teammates: Array = []
 var rivals: Array = []
@@ -64,6 +65,7 @@ func _process(delta: float) -> void:
         queue_redraw()
         return
     match_seconds = maxf(0.0, match_seconds - delta)
+    var previous_player_position := player
     var direction := Vector2.ZERO
     direction.x = Input.get_action_strength("ui_right") - Input.get_action_strength("ui_left")
     direction.y = Input.get_action_strength("ui_down") - Input.get_action_strength("ui_up")
@@ -78,6 +80,8 @@ func _process(delta: float) -> void:
 
     if not touch_active and direction.length() > 0.0:
         player += direction.normalized() * PLAYER_SPEED * delta
+    if direction.length() > 0.0:
+        facing_direction = direction.normalized()
     player = _inside_field(player)
 
     var to_ball := ball - opponent
@@ -135,8 +139,14 @@ func _process(delta: float) -> void:
             ball_velocity.x *= -0.8
             ball.x = FIELD.end.x - 12
 
-    if ball.distance_to(player) < 30.0 and ball_velocity.length() < 100.0:
-        ball += (ball - player).normalized() * 45.0 * delta
+    # Soft close control: when the ball is within reach, keep it just ahead
+    # of the controlled player's movement direction for a simple dribble feel.
+    if ball.distance_to(player) < 48.0 and ball_velocity.length() < 165.0:
+        ball = _inside_field(player + facing_direction * 34.0)
+        var player_motion := player - previous_player_position
+        ball_velocity = (player_motion / maxf(delta, 0.001)) * 0.35
+    elif ball.distance_to(player) < 30.0 and ball_velocity.length() < 230.0:
+        ball = _inside_field(player + facing_direction * 30.0)
 
     queue_redraw()
 
