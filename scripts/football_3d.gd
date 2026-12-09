@@ -105,7 +105,7 @@ func _build_world() -> void:
 func _build_stands() -> void:
     for side in [-1.0, 1.0]:
         for row in range(4):
-            var z := side * (10.0 + row * 0.9)
+            var z: float = float(side) * (10.0 + row * 0.9)
             _make_box("Stadium stand", Vector3(0, 0.45 + row * 0.38, z), Vector3(34.0, 0.8, 0.75), Color("#26364d"))
             for seat in range(35):
                 var x := -16.0 + seat * 0.94
