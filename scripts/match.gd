@@ -96,10 +96,10 @@ func _process(delta: float) -> void:
     keeper_home.y = move_toward(keeper_home.y, clampf(ball.y, 275.0, 445.0), 150.0 * delta)
     keeper_away.y = move_toward(keeper_away.y, clampf(ball.y, 275.0, 445.0), 150.0 * delta)
 
-    if (Input.is_key_just_pressed(KEY_SPACE) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)) and player.distance_to(ball) < 95.0:
+    if (Input.is_action_just_pressed("ui_accept") or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)) and player.distance_to(ball) < 95.0:
         var aim := Vector2(1190, 360) - ball
         ball_velocity = aim.normalized() * BALL_SPEED
-    if Input.is_key_just_pressed(KEY_E):
+    if Input.is_key_pressed(KEY_E):
         _pass_ball()
 
     ball += ball_velocity * delta
@@ -361,8 +361,8 @@ func _match_formation_positions(mirror: bool) -> Array:
     var screen_points := _lineup_positions()
     var result: Array = []
     for point in screen_points:
-        var x := 100.0 + (point.x - 100.0) * 0.62
-        var y := 55.0 + (point.y - 235.0) * 1.72
+        var x: float = 100.0 + (point.x - 100.0) * 0.62
+        var y: float = 55.0 + (point.y - 235.0) * 1.72
         if mirror:
             x = 1280.0 - x
         result.append(_inside_field(Vector2(x, y)))
