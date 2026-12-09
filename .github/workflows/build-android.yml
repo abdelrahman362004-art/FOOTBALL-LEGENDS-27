@@ -25,20 +25,21 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Import project resources
-        run: |
-          export HOME=/root
-          godot --headless --editor --path . --quit
+        env:
+          HOME: /root
+          ANDROID_HOME: /usr/lib/android-sdk
+          JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
+        run: godot --headless --editor --path . --quit
 
       - name: Export Android debug APK
         env:
+          HOME: /root
+          ANDROID_HOME: /usr/lib/android-sdk
+          JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
           GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /root/debug.keystore
           GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
-          export HOME=/root
-          export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
-          mkdir -p /root/.config/godot
-          printf '[export]\\nandroid/java_sdk_path="/usr/lib/jvm/java-17-openjdk-amd64"\\n' > /root/.config/godot/editor_settings-4.4.tres
           mkdir -p build
           godot --headless --path . --export-debug "Android" build/FOOTBALL_LEGENDS_27.apk
           test -s build/FOOTBALL_LEGENDS_27.apk
