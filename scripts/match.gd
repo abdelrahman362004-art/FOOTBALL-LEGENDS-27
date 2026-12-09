@@ -24,8 +24,8 @@ var show_team_select := true
 var home_team_index := 0
 var away_team_index := 1
 const TEAM_NAMES := ["Egypt", "Brazil", "Argentina", "France", "Spain", "Germany"]
-const TEAM_SELECT_LEFT := Rect2(250, 260, 110, 65)
-const TEAM_SELECT_RIGHT := Rect2(920, 260, 110, 65)
+const TEAM_SELECT_LEFT := Rect2(115, 470, 52, 55)
+const TEAM_SELECT_RIGHT := Rect2(695, 470, 52, 55)
 const START_MATCH_BUTTON := Rect2(500, 520, 280, 76)
 var show_lineup := false
 var formation_index := 0
@@ -43,7 +43,7 @@ var shop_inventory: Array = [{"name":"Ahmed Salah","rating":86,"price":1800},{"n
 var market_players: Array = [{"name":"Youssef Magdy","rating":89,"price":2600},{"name":"Karim Adel","rating":84,"price":1700},{"name":"Ziad Hassan","rating":80,"price":950}]
 var shop_notice := "Welcome to the transfer market!"
 var selected_market_player := 0
-const SHOP_BUTTON := Rect2(500, 410, 280, 70)
+const SHOP_BUTTON := Rect2(895, 425, 300, 70)
 const SHOP_BACK_BUTTON := Rect2(45, 35, 150, 55)
 const PACK_BASIC_BUTTON := Rect2(190, 205, 270, 90)
 const PACK_RARE_BUTTON := Rect2(505, 205, 270, 90)
@@ -152,9 +152,9 @@ func _input(event: InputEvent) -> void:
         if event is InputEventScreenTouch and event.pressed:
             if TEAM_SELECT_LEFT.has_point(event.position):
                 home_team_index = (home_team_index - 1 + TEAM_NAMES.size()) % TEAM_NAMES.size()
-            elif Rect2(370, 260, 110, 65).has_point(event.position):
+            elif Rect2(305, 470, 52, 55).has_point(event.position):
                 home_team_index = (home_team_index + 1) % TEAM_NAMES.size()
-            elif Rect2(800, 260, 110, 65).has_point(event.position):
+            elif Rect2(505, 470, 52, 55).has_point(event.position):
                 away_team_index = (away_team_index - 1 + TEAM_NAMES.size()) % TEAM_NAMES.size()
             elif TEAM_SELECT_RIGHT.has_point(event.position):
                 away_team_index = (away_team_index + 1) % TEAM_NAMES.size()
@@ -328,7 +328,7 @@ func _draw() -> void:
         draw_string(ThemeDB.fallback_font, Vector2(895, 252), "and open player packs.", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#9bb8ce"))
         draw_rect(SHOP_BUTTON, Color("#1b4263"))
         draw_rect(SHOP_BUTTON, Color("#69bce9"), false, 2.0)
-        draw_string(ThemeDB.fallback_font, Vector2(575, 454), "PLAYER SHOP", HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color.WHITE)
+        draw_string(ThemeDB.fallback_font, Vector2(925, 468), "PLAYER SHOP  >", HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color.WHITE)
         draw_rect(Rect2(895, 515, 300, 76), Color("#1a3046"))
         draw_string(ThemeDB.fallback_font, Vector2(920, 545), "CLUB STATUS", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#79c6f3"))
         draw_string(ThemeDB.fallback_font, Vector2(920, 575), str(shop_inventory.size()) + " PLAYERS  |  " + str(coins) + " COINS", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color.WHITE)
