@@ -6,6 +6,8 @@ const BALL_SPEED := 620.0
 
 var player := Vector2(360, 360)
 var opponent := Vector2(900, 360)
+var teammates := [Vector2(270, 220), Vector2(270, 500)]
+var rivals := [Vector2(1010, 220), Vector2(1010, 500)]
 var ball := Vector2(640, 360)
 var ball_velocity := Vector2.ZERO
 var score_home := 0
@@ -14,11 +16,14 @@ var message := "Move: WASD / Arrows   |   Shoot: SPACE   |   Touch: drag your pl
 var touch_active := false
 var mouse_active := false
 const SHOOT_BUTTON := Rect2(1090, 570, 105, 70)
+const PASS_BUTTON := Rect2(970, 570, 105, 70)
+var match_seconds := 180.0
 
 func _ready() -> void:
     queue_redraw()
 
 func _process(delta: float) -> void:
+    match_seconds = maxf(0.0, match_seconds - delta)
     var direction := Vector2.ZERO
     direction.x = Input.get_action_strength("ui_right") - Input.get_action_strength("ui_left")
     direction.y = Input.get_action_strength("ui_down") - Input.get_action_strength("ui_up")
@@ -39,10 +44,18 @@ func _process(delta: float) -> void:
     if to_ball.length() > 18.0:
         opponent += to_ball.normalized() * 185.0 * delta
     opponent = _inside_field(opponent)
+    for i in range(teammates.size()):
+        var support_target: Vector2 = Vector2(430, 210 if i == 0 else 510)
+        teammates[i] = teammates[i].move_toward(support_target, 65.0 * delta)
+    for i in range(rivals.size()):
+        var rival_target: Vector2 = ball + Vector2(-55, -55 if i == 0 else 55)
+        rivals[i] = rivals[i].move_toward(_inside_field(rival_target), 105.0 * delta)
 
     if (Input.is_key_just_pressed(KEY_SPACE) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)) and player.distance_to(ball) < 95.0:
         var aim := Vector2(1190, 360) - ball
         ball_velocity = aim.normalized() * BALL_SPEED
+    if Input.is_key_just_pressed(KEY_E):
+        _pass_ball()
 
     ball += ball_velocity * delta
     ball_velocity = ball_velocity.move_toward(Vector2.ZERO, 240.0 * delta)
@@ -76,6 +89,8 @@ func _input(event: InputEvent) -> void:
         if event.pressed:
             if SHOOT_BUTTON.has_point(event.position):
                 _shoot()
+            elif PASS_BUTTON.has_point(event.position):
+                _pass_ball()
             else:
                 touch_active = true
                 player = _inside_field(event.position)
@@ -93,6 +108,14 @@ func _input(event: InputEvent) -> void:
     elif event is InputEventMouseMotion and mouse_active:
         player = _inside_field(event.position)
 
+func _pass_ball() -> void:
+    if player.distance_to(ball) < 125.0 and teammates.size() > 0:
+        var target: Vector2 = teammates[0]
+        for mate in teammates:
+            if mate.distance_to(player) < target.distance_to(player):
+                target = mate
+        ball_velocity = (target - ball).normalized() * 480.0
+
 func _shoot() -> void:
     if player.distance_to(ball) < 115.0:
         var aim := Vector2(1190, 360) - ball
@@ -107,6 +130,9 @@ func _inside_field(point: Vector2) -> Vector2:
 func _reset_positions(new_message: String) -> void:
     player = Vector2(360, 360)
     opponent = Vector2(900, 360)
+    teammates = [Vector2(270, 220), Vector2(270, 500)]
+    rivals = [Vector2(1010, 220), Vector2(1010, 500)]
+    match_seconds = 180.0
     ball = Vector2(640, 360)
     ball_velocity = Vector2.ZERO
     message = new_message
@@ -132,11 +158,21 @@ func _draw() -> void:
     draw_circle(player + Vector2(-5, -5), 6, Color("#d8f2ff"))
     draw_circle(opponent, 21, Color("#ef4545"))
     draw_circle(opponent + Vector2(-5, -5), 6, Color("#ffe1e1"))
+    for mate in teammates:
+        draw_circle(mate, 18, Color("#1686d4"))
+        draw_circle(mate + Vector2(-4, -4), 5, Color("#d8f2ff"))
+    for rival in rivals:
+        draw_circle(rival, 18, Color("#c93636"))
+        draw_circle(rival + Vector2(-4, -4), 5, Color("#ffe1e1"))
     draw_circle(ball, 11, Color.WHITE)
     draw_circle(ball, 11, Color.BLACK, false, 2.0)
+    draw_rect(PASS_BUTTON, Color("#14523a"))
+    draw_rect(PASS_BUTTON, Color("#a3f0c7"), false, 3.0)
+    draw_string(ThemeDB.fallback_font, Vector2(990, 613), "PASS", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
     draw_rect(SHOOT_BUTTON, Color("#123a66"))
     draw_rect(SHOOT_BUTTON, Color("#8fd4ff"), false, 3.0)
     draw_string(ThemeDB.fallback_font, Vector2(1105, 613), "SHOOT", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
     draw_rect(Rect2(460, 12, 360, 38), Color(0, 0, 0, 0.65))
     draw_string(ThemeDB.fallback_font, Vector2(540, 39), "%d  -  %d" % [score_home, score_away], HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color.WHITE)
+    draw_string(ThemeDB.fallback_font, Vector2(835, 39), "%02d:%02d" % [int(match_seconds) / 60, int(match_seconds) % 60], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
     draw_string(ThemeDB.fallback_font, Vector2(90, 700), message, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color.WHITE)
