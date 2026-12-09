@@ -249,16 +249,12 @@ func _draw() -> void:
     draw_rect(Rect2(1162, 300, 48, 120), Color.WHITE, false, 3.0)
     draw_rect(Rect2(35, 300, 35, 120), Color("#d9e6e0"), false, 4.0)
     draw_rect(Rect2(1210, 300, 35, 120), Color("#d9e6e0"), false, 4.0)
-    draw_circle(player, 21, Color("#27a8ff"))
-    draw_circle(player + Vector2(-5, -5), 6, Color("#d8f2ff"))
-    draw_circle(opponent, 21, Color("#ef4545"))
-    draw_circle(opponent + Vector2(-5, -5), 6, Color("#ffe1e1"))
-    for mate in teammates:
-        draw_circle(mate, 18, Color("#1686d4"))
-        draw_circle(mate + Vector2(-4, -4), 5, Color("#d8f2ff"))
-    for rival in rivals:
-        draw_circle(rival, 18, Color("#c93636"))
-        draw_circle(rival + Vector2(-4, -4), 5, Color("#ffe1e1"))
+    _draw_player_marker(player, Color("#168fe5"), 9, true)
+    _draw_player_marker(opponent, Color("#df4545"), 10, false)
+    for i in range(teammates.size()):
+        _draw_player_marker(teammates[i], Color("#1686d4"), i + 2, false)
+    for i in range(rivals.size()):
+        _draw_player_marker(rivals[i], Color("#c93636"), i + 2, false)
     draw_rect(Rect2(92, keeper_home.y - 25, 26, 50), Color("#f4d35e"))
     draw_rect(Rect2(1162, keeper_away.y - 25, 26, 50), Color("#f4d35e"))
     draw_circle(ball, 11, Color.WHITE)
@@ -335,6 +331,32 @@ func _draw() -> void:
         draw_string(ThemeDB.fallback_font, Vector2(55, 690), "FOOTBALL LEGENDS 27  |  EARLY PLAYABLE PROTOTYPE", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#617d95"))
     if show_shop:
         _draw_shop_screen()
+
+func _draw_player_marker(pos: Vector2, kit_color: Color, shirt_number: int, selected: bool) -> void:
+    # Small top-down footballer marker with shadow, kit, head and squad number.
+    draw_ellipse(pos + Vector2(2, 8), Vector2(15, 8), Color(0, 0, 0, 0.30))
+    if selected:
+        draw_arc(pos, 24, 0.0, TAU, 40, Color("#f5d76e"), 3.0)
+    draw_line(pos + Vector2(-7, 8), pos + Vector2(-10, 18), Color("#e9edf2"), 4.0)
+    draw_line(pos + Vector2(7, 8), pos + Vector2(10, 18), Color("#e9edf2"), 4.0)
+    var shirt := PackedVector2Array([
+        pos + Vector2(-12, -8),
+        pos + Vector2(-8, -15),
+        pos + Vector2(8, -15),
+        pos + Vector2(12, -8),
+        pos + Vector2(9, 9),
+        pos + Vector2(-9, 9)
+    ])
+    draw_colored_polygon(shirt, kit_color)
+    draw_polyline(PackedVector2Array([
+        pos + Vector2(-12, -8),
+        pos + Vector2(-8, -15),
+        pos + Vector2(8, -15),
+        pos + Vector2(12, -8)
+    ]), Color(0.92, 0.96, 1.0), 2.0)
+    draw_circle(pos + Vector2(0, -21), 7, Color("#e8bd98"))
+    draw_circle(pos + Vector2(0, -21), 7, Color("#fff1df"), false, 1.0)
+    draw_string(ThemeDB.fallback_font, pos + Vector2(-5, 3), str(shirt_number), HORIZONTAL_ALIGNMENT_LEFT, 12, 10, Color.WHITE)
 
 func _lineup_positions() -> Array:
     var points: Array = [Vector2(150, 390)]
