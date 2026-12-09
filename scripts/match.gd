@@ -20,11 +20,21 @@ var mouse_active := false
 const SHOOT_BUTTON := Rect2(1090, 570, 105, 70)
 const PASS_BUTTON := Rect2(970, 570, 105, 70)
 var match_seconds := 180.0
+var show_team_select := true
+var home_team_index := 0
+var away_team_index := 1
+const TEAM_NAMES := ["Egypt", "Brazil", "Argentina", "France", "Spain", "Germany"]
+const TEAM_SELECT_LEFT := Rect2(250, 260, 110, 65)
+const TEAM_SELECT_RIGHT := Rect2(920, 260, 110, 65)
+const START_MATCH_BUTTON := Rect2(500, 520, 280, 76)
 
 func _ready() -> void:
     queue_redraw()
 
 func _process(delta: float) -> void:
+    if show_team_select:
+        queue_redraw()
+        return
     match_seconds = maxf(0.0, match_seconds - delta)
     var direction := Vector2.ZERO
     direction.x = Input.get_action_strength("ui_right") - Input.get_action_strength("ui_left")
@@ -102,6 +112,33 @@ func _process(delta: float) -> void:
     queue_redraw()
 
 func _input(event: InputEvent) -> void:
+    if show_team_select:
+        if event is InputEventScreenTouch and event.pressed:
+            if TEAM_SELECT_LEFT.has_point(event.position):
+                home_team_index = (home_team_index - 1 + TEAM_NAMES.size()) % TEAM_NAMES.size()
+            elif Rect2(370, 260, 110, 65).has_point(event.position):
+                home_team_index = (home_team_index + 1) % TEAM_NAMES.size()
+            elif Rect2(800, 260, 110, 65).has_point(event.position):
+                away_team_index = (away_team_index - 1 + TEAM_NAMES.size()) % TEAM_NAMES.size()
+            elif TEAM_SELECT_RIGHT.has_point(event.position):
+                away_team_index = (away_team_index + 1) % TEAM_NAMES.size()
+            elif START_MATCH_BUTTON.has_point(event.position):
+                show_team_select = false
+                message = "Kick off!  " + TEAM_NAMES[home_team_index] + " vs " + TEAM_NAMES[away_team_index]
+        elif event is InputEventKey and event.pressed:
+            if event.keycode == KEY_A:
+                home_team_index = (home_team_index - 1 + TEAM_NAMES.size()) % TEAM_NAMES.size()
+            elif event.keycode == KEY_D:
+                home_team_index = (home_team_index + 1) % TEAM_NAMES.size()
+            elif event.keycode == KEY_LEFT:
+                away_team_index = (away_team_index - 1 + TEAM_NAMES.size()) % TEAM_NAMES.size()
+            elif event.keycode == KEY_RIGHT:
+                away_team_index = (away_team_index + 1) % TEAM_NAMES.size()
+            elif event.keycode == KEY_ENTER or event.keycode == KEY_SPACE:
+                show_team_select = false
+                message = "Kick off!  " + TEAM_NAMES[home_team_index] + " vs " + TEAM_NAMES[away_team_index]
+        queue_redraw()
+        return
     if event is InputEventScreenTouch:
         if event.pressed:
             if SHOOT_BUTTON.has_point(event.position):
@@ -197,3 +234,23 @@ func _draw() -> void:
     draw_string(ThemeDB.fallback_font, Vector2(540, 39), "%d  -  %d" % [score_home, score_away], HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color.WHITE)
     draw_string(ThemeDB.fallback_font, Vector2(835, 39), "%02d:%02d" % [int(match_seconds) / 60, int(match_seconds) % 60], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
     draw_string(ThemeDB.fallback_font, Vector2(90, 700), message, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color.WHITE)
+    if show_team_select:
+        draw_rect(Rect2(0, 0, 1280, 720), Color(0.02, 0.04, 0.09, 0.96))
+        draw_string(ThemeDB.fallback_font, Vector2(365, 125), "FOOTBALL LEGENDS 27", HORIZONTAL_ALIGNMENT_LEFT, -1, 42, Color("#f5d76e"))
+        draw_string(ThemeDB.fallback_font, Vector2(475, 190), "CHOOSE YOUR TEAMS", HORIZONTAL_ALIGNMENT_LEFT, -1, 25, Color.WHITE)
+        draw_string(ThemeDB.fallback_font, Vector2(300, 235), "HOME TEAM", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("#72c8ff"))
+        draw_string(ThemeDB.fallback_font, Vector2(870, 235), "AWAY TEAM", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("#ff8989"))
+        draw_rect(TEAM_SELECT_LEFT, Color("#244d70"))
+        draw_rect(Rect2(370, 260, 110, 65), Color("#244d70"))
+        draw_rect(Rect2(800, 260, 110, 65), Color("#702f36"))
+        draw_rect(TEAM_SELECT_RIGHT, Color("#702f36"))
+        draw_string(ThemeDB.fallback_font, Vector2(286, 302), "<", HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Color.WHITE)
+        draw_string(ThemeDB.fallback_font, Vector2(410, 302), ">", HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Color.WHITE)
+        draw_string(ThemeDB.fallback_font, Vector2(838, 302), "<", HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Color.WHITE)
+        draw_string(ThemeDB.fallback_font, Vector2(960, 302), ">", HORIZONTAL_ALIGNMENT_LEFT, -1, 34, Color.WHITE)
+        draw_string(ThemeDB.fallback_font, Vector2(500, 303), TEAM_NAMES[home_team_index], HORIZONTAL_ALIGNMENT_CENTER, 220, 26, Color.WHITE)
+        draw_string(ThemeDB.fallback_font, Vector2(920, 303), TEAM_NAMES[away_team_index], HORIZONTAL_ALIGNMENT_CENTER, 220, 26, Color.WHITE)
+        draw_rect(START_MATCH_BUTTON, Color("#147a4b"))
+        draw_rect(START_MATCH_BUTTON, Color("#a4f0c4"), false, 3.0)
+        draw_string(ThemeDB.fallback_font, Vector2(555, 568), "START MATCH", HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color.WHITE)
+        draw_string(ThemeDB.fallback_font, Vector2(410, 640), "Tap arrows to change teams | A/D and arrows on keyboard", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("#c7d6e5"))
