@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#07152e"/><stop offset="1" stop-color="#020711"/></linearGradient>
+ <linearGradient id="gold" x2="0.8" y2="1"><stop stop-color="#fff0a6"/><stop offset=".45" stop-color="#d8a83f"/><stop offset="1" stop-color="#8b5a13"/></linearGradient>
+ <radialGradient id="ball" cx=".32" cy=".25"><stop stop-color="#fff"/><stop offset=".55" stop-color="#c9d4e4"/><stop offset="1" stop-color="#52647e"/></radialGradient>
+</defs>
+<rect x="10" y="10" width="492" height="492" rx="112" fill="url(#bg)" stroke="#bd923c" stroke-width="8"/>
+<circle cx="256" cy="235" r="132" fill="none" stroke="#d9ad50" stroke-opacity=".22" stroke-width="3"/>
+<path d="M179 112 L196 67 L237 94 L256 42 L276 94 L317 67 L334 112 L305 105 L289 128 L223 128 L207 105Z" fill="url(#gold)" stroke="#fff0b0" stroke-width="5" stroke-linejoin="round"/>
+<circle cx="256" cy="237" r="111" fill="url(#ball)" stroke="#f4f0e5" stroke-width="7"/>
+<path d="M256 165 291 191 278 232 234 232 221 191Z M159 225 198 205 234 232 225 276 184 290 153 263Z M353 225 314 205 278 232 287 276 328 290 359 263Z M220 322 256 300 292 322 279 365 233 365Z" fill="#071225" stroke="#dce4ef" stroke-width="6" stroke-linejoin="round"/>
+<path d="M116 285 Q256 390 396 285" fill="none" stroke="url(#gold)" stroke-width="13" stroke-linecap="round"/>
+<text x="256" y="420" text-anchor="middle" font-family="Arial,sans-serif" font-size="53" font-weight="900" letter-spacing="3" fill="#f7f3e8">FL</text>
+<text x="256" y="466" text-anchor="middle" font-family="Arial,sans-serif" font-size="31" font-weight="800" letter-spacing="8" fill="url(#gold)">27</text>
+</svg>
