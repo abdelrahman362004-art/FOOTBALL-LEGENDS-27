@@ -4,6 +4,7 @@ config_version=5
 
 [application]
 config/name="FOOTBALL LEGENDS 27"
+config/icon="res://icon.svg"
 run/main_scene="res://scenes/main.tscn"
 
 [display]
